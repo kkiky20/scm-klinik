@@ -10,16 +10,16 @@ class TransaksiController extends Controller
 {
     public function index($jenis)
     {
-        $validJenis = ['masuk', 'keluar', 'kadaluarsa'];
+        $validJenis = ['masuk', 'keluar', 'kadaluarsa', 'retur'];
         if (!in_array($jenis, $validJenis)) {
             abort(404);
         }
 
         // Jika jenisnya 'keluar', kita load transaksi 'keluar' dan 'kadaluarsa' agar terhubung!
-        if ($jenis === 'keluar') {
-            $transaksi = Transaksi::with('obat')->has('obat')->whereIn('jenis', ['keluar', 'kadaluarsa'])->latest()->paginate(10);
+        if ($jenis == 'keluar') {
+            $transaksi = Transaksi::with('obat')->has('obat')->whereIn('jenis', ['keluar', 'kadaluarsa', 'retur'])->orderBy('tanggal', 'desc')->orderBy('id', 'desc')->paginate(10);
         } else {
-            $transaksi = Transaksi::with('obat')->has('obat')->where('jenis', $jenis)->latest()->paginate(10);
+            $transaksi = Transaksi::with('obat')->has('obat')->where('jenis', $jenis)->orderBy('tanggal', 'desc')->orderBy('id', 'desc')->paginate(10);
         }
         
         $obat = Obat::all();
@@ -36,7 +36,7 @@ class TransaksiController extends Controller
     {
         $request->validate([
             'obat_id' => 'required|exists:obat,id',
-            'jenis' => 'required|in:masuk,keluar,kadaluarsa',
+            'jenis' => 'required|in:masuk,keluar,kadaluarsa,retur',
             'jumlah' => 'required|numeric|min:1',
             'tanggal' => 'required|date',
             'tgl_kadaluarsa' => 'nullable|date',
@@ -44,8 +44,8 @@ class TransaksiController extends Controller
 
         $obat = Obat::findOrFail($request->obat_id);
 
-        // Validasi stok jika barang keluar / kadaluarsa
-        if (in_array($request->jenis, ['keluar', 'kadaluarsa'])) {
+        // Validasi stok jika barang keluar / kadaluarsa / retur
+        if (in_array($request->jenis, ['keluar', 'kadaluarsa', 'retur'])) {
             if ($request->jumlah > $obat->stok) {
                 $msg = 'Stok obat tidak mencukupi! Stok saat ini: ' . $obat->stok;
                 if ($request->ajax()) {
@@ -66,7 +66,7 @@ class TransaksiController extends Controller
             if ($request->filled('tgl_kadaluarsa')) {
                 $obat->tgl_kadaluarsa = $request->tgl_kadaluarsa;
             }
-        } elseif ($request->jenis == 'keluar' || $request->jenis == 'kadaluarsa') {
+        } elseif (in_array($request->jenis, ['keluar', 'kadaluarsa', 'retur'])) {
             $obat->stok -= $request->jumlah;
         }
         $obat->save();
@@ -88,7 +88,7 @@ class TransaksiController extends Controller
         
         $request->validate([
             'obat_id' => 'required|exists:obat,id',
-            'jenis' => 'required|in:masuk,keluar,kadaluarsa',
+            'jenis' => 'required|in:masuk,keluar,kadaluarsa,retur',
             'jumlah' => 'required|numeric|min:1',
             'tanggal' => 'required|date',
             'tgl_kadaluarsa' => 'nullable|date',
@@ -108,8 +108,8 @@ class TransaksiController extends Controller
             }
         }
 
-        // Validasi stok baru jika jenis transaksi keluar/kadaluarsa
-        if (in_array($request->jenis, ['keluar', 'kadaluarsa'])) {
+        // Validasi stok baru jika jenis transaksi keluar/kadaluarsa/retur
+        if (in_array($request->jenis, ['keluar', 'kadaluarsa', 'retur'])) {
             if ($request->jumlah > $temp_stok_baru) {
                 $msg = 'Stok obat tidak mencukupi setelah perubahan! Stok tersedia: ' . $temp_stok_baru;
                 if ($request->ajax()) {
@@ -125,7 +125,7 @@ class TransaksiController extends Controller
         // Revert old stock permanently
         if ($transaksi->jenis == 'masuk') {
             $obat_lama->stok -= $transaksi->jumlah;
-        } elseif ($transaksi->jenis == 'keluar' || $transaksi->jenis == 'kadaluarsa') {
+        } elseif (in_array($transaksi->jenis, ['keluar', 'kadaluarsa', 'retur'])) {
             $obat_lama->stok += $transaksi->jumlah;
         }
         $obat_lama->save();
@@ -140,7 +140,7 @@ class TransaksiController extends Controller
             if ($request->filled('tgl_kadaluarsa')) {
                 $obat_baru->tgl_kadaluarsa = $request->tgl_kadaluarsa;
             }
-        } elseif ($request->jenis == 'keluar' || $request->jenis == 'kadaluarsa') {
+        } elseif (in_array($request->jenis, ['keluar', 'kadaluarsa', 'retur'])) {
             $obat_baru->stok -= $request->jumlah;
         }
         $obat_baru->save();
@@ -164,7 +164,7 @@ class TransaksiController extends Controller
         $obat = Obat::find($transaksi->obat_id);
         if ($transaksi->jenis == 'masuk') {
             $obat->stok -= $transaksi->jumlah;
-        } elseif ($transaksi->jenis == 'keluar' || $transaksi->jenis == 'kadaluarsa') {
+        } elseif (in_array($transaksi->jenis, ['keluar', 'kadaluarsa', 'retur'])) {
             $obat->stok += $transaksi->jumlah;
         }
         $obat->save();

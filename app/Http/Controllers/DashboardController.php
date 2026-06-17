@@ -48,7 +48,9 @@ class DashboardController extends Controller
             'satuan' => Satuan::count(),
             'totalSupplier' => Supplier::count(),
 
-            'kadaluarsa' => Obat::whereNotNull('tgl_kadaluarsa')->where('tgl_kadaluarsa','<=', now()->addDays(30))->get(),
+            'kadaluarsa' => Obat::whereNotNull('tgl_kadaluarsa')->get()->filter(function($o) {
+                return $o->stok > 0 && now()->startOfDay()->diffInDays(\Carbon\Carbon::parse($o->tgl_kadaluarsa)->startOfDay(), false) <= 90;
+            })->sortBy('tgl_kadaluarsa')->values(),
             
             // For Chart
             'bulan' => $bulan,

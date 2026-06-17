@@ -33,58 +33,61 @@
     </div>
 
     <!-- MENU -->
-    <small class="text-muted">BERANDA</small>
-    <a href="/" class="d-block py-2">
-        <i class="bi bi-house"></i> Beranda
+    <small class="text-muted d-block mb-2 mt-2 px-2">BERANDA</small>
+    <a href="{{ auth()->user()->role === 'admin' ? '/admin/dashboard' : '/manajer/dashboard' }}" class="d-block py-2 px-3 mb-1 text-decoration-none {{ request()->is('/', 'admin/dashboard', 'manajer/dashboard') ? 'active-parent' : 'rounded' }}">
+        <i class="bi bi-house me-2"></i> Beranda
     </a>
 
-    <small class="text-muted mt-3 d-block">MASTER</small>
+    <small class="text-muted mt-4 d-block mb-2 px-2">MASTER</small>
 
     <!-- DROPDOWN STOCK -->
-    <a href="#" class="d-block py-2 submenu-toggle" data-target="#stockMenu">
-        <i class="bi bi-box"></i> Stock Barang
-        <i class="bi bi-chevron-down float-end me-2" style="font-size: 12px; margin-top: 4px;"></i>
+    <a href="#" class="d-block py-2 px-3 mb-1 submenu-toggle text-decoration-none {{ request()->is('obat*', 'kategori*', 'jenis*', 'satuan*') ? 'active-parent' : 'rounded' }}" data-target="#stockMenu">
+        <i class="bi bi-box me-2"></i> Stock Barang
+        <i class="bi bi-chevron-down float-end mt-1 {{ request()->is('obat*', 'kategori*', 'jenis*', 'satuan*') ? 'rotate-180' : '' }}" style="font-size: 12px; transition: transform 0.3s;"></i>
     </a>
 
-    <div class="ms-3" id="stockMenu" style="{{ request()->is('obat', 'kategori', 'jenis', 'satuan') ? '' : 'display: none;' }}">
-        <a href="/obat" class="d-block py-1 {{ request()->is('obat') ? 'fw-bold text-primary' : '' }}">• Data Barang</a>
-        <a href="/kategori" class="d-block py-1 {{ request()->is('kategori') ? 'fw-bold text-primary' : '' }}">• Kategori Barang</a>
-        <a href="/jenis" class="d-block py-1 {{ request()->is('jenis') ? 'fw-bold text-primary' : '' }}">• Jenis Barang</a>
-        <a href="/satuan" class="d-block py-1 {{ request()->is('satuan') ? 'fw-bold text-primary' : '' }}">• Satuan Barang</a>
+    <div class="mb-2" id="stockMenu" style="{{ request()->is('obat*', 'kategori*', 'jenis*', 'satuan*') ? '' : 'display: none;' }}">
+        <a href="/obat" class="d-block py-2 pe-3 mb-1 text-decoration-none submenu-item {{ request()->is('obat*') ? 'menu-active' : '' }}">Data Barang</a>
+        <a href="/kategori" class="d-block py-2 pe-3 mb-1 text-decoration-none submenu-item {{ request()->is('kategori*') ? 'menu-active' : '' }}">Kategori Barang</a>
+        <a href="/jenis" class="d-block py-2 pe-3 mb-1 text-decoration-none submenu-item {{ request()->is('jenis*') ? 'menu-active' : '' }}">Jenis Barang</a>
+        <a href="/satuan" class="d-block py-2 pe-3 mb-1 text-decoration-none submenu-item {{ request()->is('satuan*') ? 'menu-active' : '' }}">Satuan Barang</a>
     </div>
 
-    <a href="/supplier" class="d-block py-2 {{ request()->is('supplier') ? 'fw-bold text-primary' : '' }}">
-        <i class="bi bi-person"></i> Data Supplier
+    <a href="/supplier" class="d-block py-2 px-3 mb-1 text-decoration-none {{ request()->is('supplier*') ? 'active-parent' : 'rounded' }}">
+        <i class="bi bi-truck me-2"></i> Data Supplier
     </a>
 
-    <small class="text-muted mt-3 d-block">TRANSAKSI</small>
+    <small class="text-muted mt-4 d-block mb-2 px-2">TRANSAKSI</small>
 
-    <a href="/transaksi/masuk" class="d-block py-2 {{ request()->is('transaksi/masuk') ? 'fw-bold text-primary' : '' }}">
-        <i class="bi bi-box-arrow-in-down"></i> Barang Masuk
+    <a href="/transaksi/masuk" class="d-block py-2 px-3 mb-1 text-decoration-none {{ request()->is('transaksi/masuk*') ? 'active-parent' : 'rounded' }}">
+        <i class="bi bi-box-arrow-in-down me-2"></i> Barang Masuk
     </a>
 
-    <a href="/transaksi/keluar" class="d-block py-2 {{ request()->is('transaksi/keluar') ? 'fw-bold text-primary' : '' }}">
-        <i class="bi bi-box-arrow-up"></i> Barang Keluar
+    <a href="/transaksi/keluar" class="d-block py-2 px-3 mb-1 text-decoration-none {{ request()->is('transaksi/keluar*') ? 'active-parent' : 'rounded' }}">
+        <i class="bi bi-box-arrow-up me-2"></i> Barang Keluar
     </a>
 
-    <a href="/transaksi/kadaluarsa" class="d-block py-2 {{ request()->is('transaksi/kadaluarsa') ? 'fw-bold text-primary' : '' }}">
-        <i class="bi bi-calendar-x"></i> Barang Kadaluarsa
+    <a href="/transaksi/retur" class="d-block py-2 px-3 mb-1 text-decoration-none {{ request()->is('transaksi/retur*') ? 'active-parent' : 'rounded' }}">
+        <i class="bi bi-arrow-return-left me-2"></i> Barang Retur
     </a>
 
-    <small class="text-muted mt-3 d-block">LAPORAN</small>
+    <a href="/transaksi/kadaluarsa" class="d-block py-2 px-3 mb-1 text-decoration-none {{ request()->is('transaksi/kadaluarsa*') ? 'active-parent' : 'rounded' }}">
+        <i class="bi bi-calendar-x me-2"></i> Barang Kadaluarsa
+    </a>
 
-<!-- DROPDOWN LAPORAN BARANG -->
-<a href="#" class="d-block py-2 submenu-toggle" data-target="#laporanBarang">
-    <i class="bi bi-file-earmark-text"></i> Laporan Barang
-    <i class="bi bi-chevron-down float-end me-2" style="font-size: 12px; margin-top: 4px;"></i>
-</a>
+    <small class="text-muted mt-4 d-block mb-2 px-2">LAPORAN</small>
 
-<div class="ms-3" id="laporanBarang" style="{{ request()->is('laporan/masuk', 'laporan/keluar') ? '' : 'display: none;' }}">
-    <a href="/laporan/masuk" class="d-block py-1 {{ request()->is('laporan/masuk') ? 'fw-bold text-primary' : '' }}">• Laporan Barang Masuk</a>
-    <a href="/laporan/keluar" class="d-block py-1 {{ request()->is('laporan/keluar') ? 'fw-bold text-primary' : '' }}">• Laporan Barang Keluar</a>
-</div>
+    <!-- DROPDOWN LAPORAN BARANG -->
+    <a href="#" class="d-block py-2 px-3 mb-1 submenu-toggle text-decoration-none {{ request()->is('laporan*') ? 'active-parent' : 'rounded' }}" data-target="#laporanBarang">
+        <i class="bi bi-file-earmark-text me-2"></i> Laporan Barang
+        <i class="bi bi-chevron-down float-end mt-1 {{ request()->is('laporan*') ? 'rotate-180' : '' }}" style="font-size: 12px; transition: transform 0.3s;"></i>
+    </a>
 
-<!-- LAPORAN PENJUALAN REMOVED -->
+    <div class="mb-2" id="laporanBarang" style="{{ request()->is('laporan*') ? '' : 'display: none;' }}">
+        <a href="/laporan/masuk" class="d-block py-2 pe-3 mb-1 text-decoration-none submenu-item {{ request()->is('laporan/masuk*') ? 'menu-active' : '' }}">Laporan Masuk</a>
+        <a href="/laporan/keluar" class="d-block py-2 pe-3 mb-1 text-decoration-none submenu-item {{ request()->is('laporan/keluar*') ? 'menu-active' : '' }}">Laporan Keluar</a>
+        <a href="/laporan/penjualan" class="d-block py-2 pe-3 mb-1 text-decoration-none submenu-item {{ request()->is('laporan/penjualan*') ? 'menu-active' : '' }}">Laporan Penjualan</a>
+    </div>
 
 </div>
 
@@ -99,7 +102,8 @@
         <button class="btn btn-light d-lg-none me-2" id="sidebarToggle">
             <i class="bi bi-list fs-4"></i>
         </button>
-        <div class="date-text text-truncate">
+        <div class="date-text text-truncate d-flex align-items-center" style="color: #475569;">
+            <i class="bi bi-calendar3 me-2 text-primary fs-5"></i>
             <strong>{{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}</strong>
         </div>
     </div>
@@ -111,33 +115,49 @@
         @php
             $globalExpiredCount = 0;
             $globalNearExpiredCount = 0;
+            $globalLowStockCount = 0;
             $globalNow = \Carbon\Carbon::now();
             $globalAlerts = [];
 
-            // Ambil data obat yang memiliki tanggal kadaluarsa
-            $globalObatKadaluarsa = \App\Models\Obat::whereNotNull('tgl_kadaluarsa')->get();
+            // Ambil data obat untuk cek stok dan kadaluarsa
+            $globalObat = \App\Models\Obat::all();
 
-            foreach($globalObatKadaluarsa as $o) {
-                $kd = \Carbon\Carbon::parse($o->tgl_kadaluarsa);
-                if ($kd->isPast()) {
-                    $globalExpiredCount++;
+            foreach($globalObat as $o) {
+                // Cek Stok Menipis
+                if ($o->stok <= 15) {
+                    $globalLowStockCount++;
                     $globalAlerts[] = [
-                        'type' => 'expired',
-                        'message' => 'Obat ' . $o->nama . ' sudah kadaluarsa (' . $kd->format('d/m/Y') . ')',
+                        'type' => 'low_stock',
+                        'message' => 'Stok ' . $o->nama . ' menipis (Sisa ' . $o->stok . ')'
                     ];
-                } elseif ($globalNow->diffInDays($kd, false) <= 90) {
-                    $globalNearExpiredCount++;
-                    $globalAlerts[] = [
-                        'type' => 'near',
-                        'message' => 'Obat ' . $o->nama . ' mendekati kadaluarsa (' . $kd->format('d/m/Y') . ')',
-                    ];
+                }
+
+                // Cek Kadaluarsa
+                if ($o->tgl_kadaluarsa && $o->stok > 0) {
+                    $kd = \Carbon\Carbon::parse($o->tgl_kadaluarsa)->startOfDay();
+                    $today = \Carbon\Carbon::now()->startOfDay();
+                    $diff = $today->diffInDays($kd, false);
+
+                    if ($diff <= 0) {
+                        $globalExpiredCount++;
+                        $globalAlerts[] = [
+                            'type' => 'expired',
+                            'message' => $o->nama . ' kadaluarsa (' . $kd->format('d/m/Y') . ')'
+                        ];
+                    } elseif ($diff <= 90 && $diff > 0) {
+                        $globalNearExpiredCount++;
+                        $globalAlerts[] = [
+                            'type' => 'near_expired',
+                            'message' => $o->nama . ' kadaluarsa dalam ' . $diff . ' hari'
+                        ];
+                    }
                 }
             }
             $totalAlerts = count($globalAlerts);
         @endphp
 
         <div class="dropdown">
-            <div class="position-relative d-flex align-items-center justify-content-center shadow-sm" data-bs-toggle="dropdown" style="cursor: pointer; width: 40px; height: 40px; border-radius: 50%; background-color: #f8fafc; border: 1px solid #e2e8f0; transition: all 0.2s;">
+            <div class="position-relative d-flex align-items-center justify-content-center" data-bs-toggle="dropdown" style="cursor: pointer; width: 40px; height: 40px; border-radius: 50%; transition: all 0.2s;">
                 <i class="bi bi-bell fs-5 text-secondary"></i>
                 @if($totalAlerts > 0)
                     <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 9px; padding: 3px 6px; z-index: 5;">
@@ -146,24 +166,38 @@
                 @endif
             </div>
             <ul class="dropdown-menu dropdown-menu-end shadow border-0" style="min-width: 320px; border-radius: 16px; max-height: 400px; overflow-y: auto; z-index: 10000; margin-top: 10px;">
-                <li class="px-3 py-2 border-bottom">
-                    <strong class="text-dark">Notifikasi Kadaluarsa</strong>
+                <li class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center bg-light" style="border-top-left-radius: 16px; border-top-right-radius: 16px;">
+                    <strong class="text-dark" style="font-size: 14px;">Notifikasi Sistem</strong>
+                    <span class="badge bg-primary rounded-pill">{{ $totalAlerts }}</span>
                 </li>
-                @forelse(array_slice($globalAlerts, 0, 5) as $alert)
-                    <li class="px-3 py-2 border-bottom text-wrap" style="font-size: 13px;">
-                        <span class="d-flex align-items-start">
-                            <i class="bi bi-exclamation-circle-fill me-2 mt-1 {{ $alert['type'] == 'expired' ? 'text-danger' : 'text-warning' }}"></i>
-                            <span>{{ $alert['message'] }}</span>
-                        </span>
+                @forelse(array_slice($globalAlerts, 0, 8) as $alert)
+                    <li>
+                        <a href="{{ $alert['type'] == 'low_stock' ? '/obat' : '/transaksi/kadaluarsa' }}" class="dropdown-item d-flex align-items-center py-2 px-3 border-bottom text-wrap" style="gap: 12px; transition: all 0.2s; cursor: pointer;">
+                            <div class="d-flex justify-content-center align-items-center rounded-circle shadow-sm" style="width: 38px; height: 38px; flex-shrink: 0; background-color: {{ $alert['type'] == 'expired' ? '#fee2e2' : ($alert['type'] == 'near' ? '#fef3c7' : '#e0f2fe') }};">
+                                @if($alert['type'] == 'expired')
+                                    <i class="bi bi-exclamation-octagon-fill text-danger fs-5"></i>
+                                @elseif($alert['type'] == 'near')
+                                    <i class="bi bi-exclamation-triangle-fill text-warning fs-5" style="color: #d97706 !important;"></i>
+                                @elseif($alert['type'] == 'low_stock')
+                                    <i class="bi bi-box-seam-fill text-primary fs-5"></i>
+                                @endif
+                            </div>
+                            <div class="d-flex flex-column">
+                                <span class="text-dark fw-bold mb-1" style="font-size: 13px; line-height: 1.2;">
+                                    {{ $alert['type'] == 'expired' ? 'Kadaluarsa' : ($alert['type'] == 'near' ? 'Mendekati Expired' : 'Stok Menipis') }}
+                                </span>
+                                <span class="text-secondary" style="font-size: 12px; line-height: 1.3;">{{ $alert['message'] }}</span>
+                            </div>
+                        </a>
                     </li>
                 @empty
                     <li class="px-3 py-4 text-center text-muted" style="font-size: 13px;">
-                        <i class="bi bi-check-circle-fill text-success fs-4 d-block mb-2"></i>
-                        Semua obat dalam kondisi aman!
+                        <i class="bi bi-check-circle-fill text-success fs-3 d-block mb-2"></i>
+                        Semua stok & masa berlaku obat terpantau aman!
                     </li>
                 @endforelse
-                @if($totalAlerts > 5)
-                    <li class="text-center py-2">
+                @if($totalAlerts > 8)
+                    <li class="text-center py-2 bg-light" style="border-bottom-left-radius: 16px; border-bottom-right-radius: 16px;">
                         <a href="/transaksi/kadaluarsa" class="text-decoration-none text-primary" style="font-size: 12px; font-weight: 600;">Lihat Semua Notifikasi ({{ $totalAlerts }})</a>
                     </li>
                 @endif
@@ -190,6 +224,41 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
 <script src="{{ asset('js/app_layout.js') }}"></script>
+<!-- Lucide Icons -->
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+    lucide.createIcons();
+</script>
 @stack('scripts')
+
+@if(session('success'))
+<script>
+    Swal.mixin({
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 3500,
+        timerProgressBar: true
+    }).fire({
+        icon: 'success',
+        title: '{{ session('success') }}'
+    });
+</script>
+@endif
+
+@if(session('error'))
+<script>
+    Swal.mixin({
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 3500,
+        timerProgressBar: true
+    }).fire({
+        icon: 'error',
+        title: '{{ session('error') }}'
+    });
+</script>
+@endif
 </body>
 </html>

@@ -2,107 +2,237 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<title>Login & Register</title>
+<title>Login & Register | Klinik SCM</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
-
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
 </head>
 <body>
 
-<div class="container-auth">
+<div class="main-bg"></div>
 
-    <!-- BACKGROUND -->
-    <div class="panel login-mode" id="panel">
-
-        <div class="white"></div>
-
-        <div class="gradient">
-            <div class="content-right">
-                <h1 id="title">Selamat Datang!</h1>
-                <div id="authLogo" class="auth-logo">
-                    <img src="{{ asset('img/logo.png') }}" alt="Logo Apotek" width="140" style="object-fit: contain; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.2));">
-                </div>
-                <p id="desc">Mulai Kelola Toko Obat Templek Sehat Anda</p>
-                <button type="button" onclick="toggleMode()">Daftar</button>
+<div class="container-auth" id="containerAuth">
+    
+    <!-- FORM BOX -->
+    <div class="form-wrapper">
+        <form method="POST" action="/login" id="authForm" class="form-box">
+            @csrf
+            
+            <div class="form-header">
+                <h2 id="formTitle">Selamat Datang</h2>
+                <p id="formSubtitle">Masuk untuk melanjutkan ke dashboard.</p>
             </div>
-        </div>
 
+            <!-- REGISTER -->
+            <div class="input-wrapper register-only">
+                <label for="name" class="input-label">NAMA LENGKAP</label>
+                <div class="input-group">
+                    <span class="input-icon"><i class="bi bi-person-vcard"></i></span>
+                    <input type="text" name="name" id="name" placeholder="Masukkan nama lengkap Anda" value="{{ old('name') }}">
+                </div>
+            </div>
+            <div class="input-wrapper register-only">
+                <label for="email" class="input-label">ALAMAT EMAIL</label>
+                <div class="input-group">
+                    <span class="input-icon"><i class="bi bi-envelope"></i></span>
+                    <input type="email" name="email" id="email" placeholder="Contoh: budi@email.com" value="{{ old('email') }}">
+                </div>
+            </div>
+
+            <!-- UMUM -->
+            <div class="input-wrapper">
+                <label for="username" class="input-label" id="usernameLabel">EMAIL / USERNAME</label>
+                <div class="input-group">
+                    <span class="input-icon"><i class="bi bi-person"></i></span>
+                    <input type="text" name="username" id="username" placeholder="Masukkan email atau username" required value="{{ old('username') }}">
+                </div>
+            </div>
+            
+            <div class="input-wrapper">
+                <div class="d-flex justify-content-between align-items-end mb-1" style="display:flex; justify-content:space-between;">
+                    <label for="password" class="input-label mb-0">KATA SANDI</label>
+                    <a href="{{ route('password.request') }}" class="forgot-link login-only">Lupa sandi?</a>
+                </div>
+                <div class="input-group">
+                    <span class="input-icon"><i class="bi bi-lock"></i></span>
+                    <input type="password" name="password" id="password" placeholder="••••••••" required>
+                    <span class="toggle-password" onclick="togglePasswordCustom('password', this)">
+                        <i class="bi bi-eye-slash"></i>
+                    </span>
+                </div>
+            </div>
+
+            <!-- REGISTER -->
+            <div class="input-wrapper register-only">
+                <label for="password_confirmation" class="input-label">KONFIRMASI SANDI</label>
+                <div class="input-group">
+                    <span class="input-icon"><i class="bi bi-shield-lock"></i></span>
+                    <input type="password" name="password_confirmation" id="password_confirmation" placeholder="••••••••">
+                    <span class="toggle-password" onclick="togglePasswordCustom('password_confirmation', this)">
+                        <i class="bi bi-eye-slash"></i>
+                    </span>
+                </div>
+            </div>
+
+            <!-- REGISTER: PILIH ROLE -->
+            <div class="input-wrapper register-only">
+                <label for="role" class="input-label">PILIH ROLE</label>
+                <div class="input-group">
+                    <span class="input-icon"><i class="bi bi-person-badge"></i></span>
+                    <select name="role" id="role" class="form-control custom-select" style="width: 100%; padding: 15px 40px 15px 45px; border-radius: 14px; border: 1.5px solid #e2e8f0; background: #f8fafc; color: #0f172a; font-size: 14px; font-weight: 500; appearance: none; -webkit-appearance: none; cursor: pointer;">
+                        <option value="admin">Administrator (Akses Penuh)</option>
+                        <option value="manajer">Manajer (Hanya Memantau)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="options login-only">
+                <label class="remember-me"><input type="checkbox" name="remember"> Ingat sesi saya</label>
+            </div>
+
+            <button type="submit" id="submitBtn" class="btn-submit">Masuk ke Sistem <i class="bi bi-arrow-right ms-2"></i></button>
+
+            <div class="divider login-only"><span>DEMO LOGIN</span></div>
+
+            <div class="demo-logins login-only">
+                <div class="demo-buttons">
+                    <button type="button" class="btn-demo" onclick="document.getElementById('username').value='admin'; document.getElementById('password').value='password';"><i class="bi bi-person-workspace"></i>Admin</button>
+                    <button type="button" class="btn-demo" onclick="document.getElementById('username').value='manajer'; document.getElementById('password').value='password';"><i class="bi bi-person-lines-fill"></i>Manajer</button>
+                </div>
+            </div>
+
+            <div class="toggle-link" onclick="toggleModeCustom()" id="toggleText">
+                Belum punya akun? <span>Daftar disini</span>
+            </div>
+        </form>
     </div>
 
-    <!-- FORM -->
-    <form method="POST" action="/login" id="authForm" class="form-box">
-        @csrf
-
-        <h2 id="formTitle">Masuk</h2>
-
-        <!-- REGISTER -->
-        <input type="text" name="name" placeholder="Nama Lengkap" class="register-only">
-        <input type="email" name="email" placeholder="Email" class="register-only">
-
-        <!-- UMUM -->
-        <div class="input-group">
-            <input type="text" name="username" placeholder="Masukkan Username" required>
-            <span class="input-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
-            </span>
+    <!-- OVERLAY -->
+    <div class="overlay-container">
+        <div class="overlay">
+            <div class="gradient-overlay" style="background-image:url('{{ asset('img/pharmacy_bg.png') }}');"></div>
+            <div class="overlay-panel">
+                <h1 id="title">Klinik SCM</h1>
+                <div id="authLogo" class="auth-logo">
+                    <img src="{{ asset('img/logo.png') }}" alt="Logo Apotek">
+                </div>
+                <p id="desc">Sistem Cerdas Manajemen Apotek & Klinik Terpadu. Kelola dengan mudah, aman, dan cepat.</p>
+                <button type="button" onclick="toggleModeCustom()" id="switchBtn">Daftar Akun Baru</button>
+            </div>
         </div>
-        
-        <div class="input-group">
-            <input type="password" name="password" id="password" placeholder="Masukkan Kata Sandi" required>
-            <span class="toggle-password input-icon" onclick="togglePassword('password', this)">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-            </span>
-        </div>
-
-        <!-- REGISTER -->
-        <div class="input-group register-only">
-            <input type="password" name="password_confirmation" id="password_confirmation" placeholder="Konfirmasi Kata Sandi">
-            <span class="toggle-password input-icon" onclick="togglePassword('password_confirmation', this)">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-            </span>
-        </div>
-
-        <div class="options login-only">
-            <label class="remember-me"><input type="checkbox" name="remember"> Ingatkan Saya</label>
-            <a href="{{ route('password.request') }}" class="forgot-link">Lupa Kata Sandi?</a>
-        </div>
-        <button type="submit" id="submitBtn">Masuk</button>
-
-        <div class="toggle-link" onclick="toggleMode()" id="toggleText">
-            Belum punya akun? Daftar
-        </div>
-    </form>
+    </div>
 
 </div>
+
+<!-- HIDDEN PANEL TO PREVENT AUTH.JS ERROR -->
+<div id="panel" style="display:none;"></div>
 
 <script src="{{ asset('js/auth.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
+    let isLoginCustom = true;
+    
+    window.togglePasswordCustom = function(inputId, iconSpan) {
+        const input = document.getElementById(inputId);
+        const icon = iconSpan.querySelector('i');
+        if (input.type === "password") {
+            input.type = "text";
+            icon.classList.remove('bi-eye-slash');
+            icon.classList.add('bi-eye');
+        } else {
+            input.type = "password";
+            icon.classList.remove('bi-eye');
+            icon.classList.add('bi-eye-slash');
+        }
+    };
+
+    window.toggleModeCustom = function() {
+        const containerAuth = document.getElementById('containerAuth');
+        const formTitle = document.getElementById('formTitle');
+        const formSubtitle = document.getElementById('formSubtitle');
+        const submitBtn = document.getElementById('submitBtn');
+        const form = document.getElementById('authForm');
+        const title = document.getElementById('title');
+        const desc = document.getElementById('desc');
+        const switchBtn = document.getElementById('switchBtn');
+        const usernameLabel = document.getElementById('usernameLabel');
+        const toggleText = document.getElementById('toggleText');
+
+        containerAuth.classList.toggle('register-mode');
+
+        if(isLoginCustom){
+            // To Register
+            formTitle.innerText = "Buat Akun Baru";
+            formSubtitle.innerText = "Lengkapi data untuk bergabung ke Klinik SCM.";
+            submitBtn.innerHTML = "Daftar Sekarang <i class='bi bi-arrow-right ms-2'></i>";
+            title.innerText = "Sudah Punya Akun?";
+            desc.innerText = "Masuk untuk kembali memantau klinik Anda.";
+            switchBtn.innerText = "Masuk ke Sistem";
+            usernameLabel.innerText = "USERNAME";
+            toggleText.innerHTML = "Sudah punya akun? <span>Masuk disini</span>";
+            form.action = "/register";
+            
+            // Set required fields for register
+            document.getElementById('name').required = true;
+            document.getElementById('email').required = true;
+            document.getElementById('password_confirmation').required = true;
+            
+            isLoginCustom = false;
+        } else {
+            // To Login
+            formTitle.innerText = "Selamat Datang";
+            formSubtitle.innerText = "Masuk untuk melanjutkan ke dashboard.";
+            submitBtn.innerHTML = "Masuk ke Sistem <i class='bi bi-arrow-right ms-2'></i>";
+            title.innerText = "Klinik SCM";
+            desc.innerText = "Sistem Cerdas Manajemen Apotek & Klinik Terpadu. Kelola dengan mudah, aman, dan cepat.";
+            switchBtn.innerText = "Daftar Akun Baru";
+            usernameLabel.innerText = "EMAIL / USERNAME";
+            toggleText.innerHTML = "Belum punya akun? <span>Daftar disini</span>";
+            form.action = "/login";
+            
+            // Remove required fields for login
+            document.getElementById('name').required = false;
+            document.getElementById('email').required = false;
+            document.getElementById('password_confirmation').required = false;
+            
+            isLoginCustom = true;
+        }
+    }
+    
+    // Override the default toggleMode from auth.js so the buttons calling it still work properly!
+    window.toggleMode = window.toggleModeCustom;
+
+    // Modern Toast Notification (No Icon, Bright Colors)
+    const Toast = Swal.mixin({
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        icon: false, /* Hilangkan Icon sepenuhnya */
+        timer: 4000,
+        timerProgressBar: true,
+        didOpen: (toast) => {
+            toast.addEventListener('mouseenter', Swal.stopTimer)
+            toast.addEventListener('mouseleave', Swal.resumeTimer)
+        }
+    });
+
     @if(session('success'))
-        Swal.fire({
-            icon: 'success',
-            title: 'Berhasil!',
-            text: '{{ session('success') }}',
-            confirmButtonColor: '#4a6cf7'
+        Toast.fire({ 
+            title: '{{ session('success') }}', 
+            customClass: { popup: 'modern-toast toast-success', title: 'modern-toast-title' } 
         });
     @endif
-    
     @if(session('error'))
-        Swal.fire({
-            icon: 'error',
-            title: 'Gagal!',
-            text: '{{ session('error') }}',
-            confirmButtonColor: '#4a6cf7'
+        Toast.fire({ 
+            title: '{{ session('error') }}', 
+            customClass: { popup: 'modern-toast toast-error', title: 'modern-toast-title' } 
         });
     @endif
-    
     @if($errors->any())
-        Swal.fire({
-            icon: 'warning',
-            title: 'Perhatian!',
-            text: '{{ $errors->first() }}',
-            confirmButtonColor: '#4a6cf7'
+        Toast.fire({ 
+            title: '{{ $errors->first() }}', 
+            customClass: { popup: 'modern-toast toast-warning', title: 'modern-toast-title' } 
         });
     @endif
 </script>

@@ -4,114 +4,134 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use App\Models\Obat;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Kategori;
+use App\Models\Jenis;
+use App\Models\Satuan;
+use App\Models\Supplier;
+use App\Models\Transaksi;
 use Illuminate\Database\Seeder;
+use Faker\Factory as Faker;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // Buat User default
+        $faker = Faker::create('id_ID');
+
+        // Users
         User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+            'name' => 'Administrator',
+            'email' => 'admin@klinik.com',
             'username' => 'admin',
             'password' => bcrypt('password'),
             'role' => 'admin'
         ]);
 
-        // Buat Master Data Kategori
-        $kat1 = \App\Models\Kategori::create(['nama' => 'Analgesik']);
-        $kat2 = \App\Models\Kategori::create(['nama' => 'Antibiotik']);
-        $kat3 = \App\Models\Kategori::create(['nama' => 'Vitamin']);
-
-        // Buat Master Data Jenis
-        $jen1 = \App\Models\Jenis::create(['nama' => 'Tablet']);
-        $jen2 = \App\Models\Jenis::create(['nama' => 'Sirup']);
-        $jen3 = \App\Models\Jenis::create(['nama' => 'Kapsul']);
-
-        // Buat Master Data Satuan
-        $sat1 = \App\Models\Satuan::create(['nama' => 'Strip']);
-        $sat2 = \App\Models\Satuan::create(['nama' => 'Botol']);
-        $sat3 = \App\Models\Satuan::create(['nama' => 'Pcs']);
-
-        // Buat Supplier
-        $sup1 = \App\Models\Supplier::create([
-            'nama' => 'Kimia Farma Trading',
-            'no_telepon' => '021-1234567',
-            'email' => 'kftd@kimiafarma.com',
-            'alamat' => 'Jakarta, Indonesia'
-        ]);
-        $sup2 = \App\Models\Supplier::create([
-            'nama' => 'Bina San Prima',
-            'no_telepon' => '021-7654321',
-            'email' => 'contact@binasanprima.com',
-            'alamat' => 'Bandung, Indonesia'
+        User::factory()->create([
+            'name' => 'Manajer Klinik',
+            'email' => 'manajer@klinik.com',
+            'username' => 'manajer',
+            'password' => bcrypt('password'),
+            'role' => 'manajer'
         ]);
 
-        // Buat Data Obat
-        $obt1 = Obat::create([
-            'nama' => 'Paracetamol 500mg',
-            'kode' => 'OBT-001',
-            'kategori_id' => $kat1->id,
-            'jenis_id' => $jen1->id,
-            'satuan_id' => $sat1->id,
-            'stok' => 100,
-            'tgl_kadaluarsa' => now()->addDays(120)->format('Y-m-d')
-        ]);
+        // Kategori (5)
+        $kategoriList = [];
+        $katNames = ['Analgesik', 'Antibiotik', 'Vitamin', 'Antihistamin', 'Kortikosteroid'];
+        foreach ($katNames as $nama) {
+            $kategoriList[] = Kategori::create(['nama' => $nama]);
+        }
 
-        $obt2 = Obat::create([
-            'nama' => 'Amoxicillin 500mg',
-            'kode' => 'OBT-002',
-            'kategori_id' => $kat2->id,
-            'jenis_id' => $jen3->id,
-            'satuan_id' => $sat1->id,
-            'stok' => 50,
-            'tgl_kadaluarsa' => now()->addDays(200)->format('Y-m-d')
-        ]);
+        // Jenis (5)
+        $jenisList = [];
+        $jenNames = ['Tablet', 'Sirup', 'Kapsul', 'Salep', 'Injeksi'];
+        foreach ($jenNames as $nama) {
+            $jenisList[] = Jenis::create(['nama' => $nama]);
+        }
 
-        $obt3 = Obat::create([
-            'nama' => 'Sanadryl DMP Sirup',
-            'kode' => 'OBT-003',
-            'kategori_id' => $kat1->id,
-            'jenis_id' => $jen2->id,
-            'satuan_id' => $sat2->id,
-            'stok' => 20,
-            'tgl_kadaluarsa' => now()->addDays(15)->format('Y-m-d') // Dekat kadaluarsa (<90 hari)
-        ]);
+        // Satuan (5)
+        $satuanList = [];
+        $satNames = ['Strip', 'Botol', 'Pcs', 'Tube', 'Vial'];
+        foreach ($satNames as $nama) {
+            $satuanList[] = Satuan::create(['nama' => $nama]);
+        }
 
-        // Buat Transaksi Awal
-        \App\Models\Transaksi::create([
-            'obat_id' => $obt1->id,
-            'jenis' => 'masuk',
-            'jumlah' => 100,
-            'tanggal' => now()->subDays(2)->format('Y-m-d'),
-            'keterangan' => 'Stok awal dari supplier ' . $sup1->nama
-        ]);
+        // Supplier (20)
+        $supplierList = [];
+        for ($i = 0; $i < 20; $i++) {
+            $supplierList[] = Supplier::create([
+                'nama' => $faker->company,
+                'no_telepon' => $faker->phoneNumber,
+                'email' => $faker->unique()->companyEmail,
+                'alamat' => $faker->address
+            ]);
+        }
 
-        \App\Models\Transaksi::create([
-            'obat_id' => $obt2->id,
-            'jenis' => 'masuk',
-            'jumlah' => 50,
-            'tanggal' => now()->subDays(1)->format('Y-m-d'),
-            'keterangan' => 'Pengadaan dari supplier ' . $sup2->nama
-        ]);
+        // Obat (20)
+        $obatList = [];
+        for ($i = 1; $i <= 20; $i++) {
+            $obat = Obat::create([
+                'nama' => ucwords($faker->words(2, true)) . ' ' . $faker->randomElement(['500mg', '10mg', '250ml', '50ml', '15g']),
+                'kode' => 'OBT-' . str_pad($i, 3, '0', STR_PAD_LEFT),
+                'kategori_id' => $faker->randomElement($kategoriList)->id,
+                'jenis_id' => $faker->randomElement($jenisList)->id,
+                'satuan_id' => $faker->randomElement($satuanList)->id,
+                'stok' => $faker->numberBetween(10, 500),
+                'tgl_kadaluarsa' => $faker->dateTimeBetween('now', '+2 years')->format('Y-m-d')
+            ]);
+            $obatList[] = $obat;
+        }
 
-        \App\Models\Transaksi::create([
-            'obat_id' => $obt1->id,
-            'jenis' => 'keluar',
-            'jumlah' => 10,
-            'tanggal' => now()->format('Y-m-d'),
-            'keterangan' => 'Resep dokter'
-        ]);
-        
-        // Sesuaikan stok obat setelah keluar
-        $obt1->stok -= 10;
-        $obt1->save();
+        // Transaksi Masuk (25)
+        for ($i = 0; $i < 25; $i++) {
+            $o = $faker->randomElement($obatList);
+            $qty = $faker->numberBetween(5, 25);
+            Transaksi::create([
+                'obat_id' => $o->id,
+                'jenis' => 'masuk',
+                'jumlah' => $qty,
+                'tanggal' => $faker->dateTimeBetween('-3 months', 'now')->format('Y-m-d'),
+                'keterangan' => 'Pengadaan dari ' . $faker->randomElement($supplierList)->nama
+            ]);
+        }
+
+        // Transaksi Keluar (25)
+        for ($i = 0; $i < 25; $i++) {
+            $o = $faker->randomElement($obatList);
+            $qty = $faker->numberBetween(1, 25);
+            Transaksi::create([
+                'obat_id' => $o->id,
+                'jenis' => 'keluar',
+                'jumlah' => $qty,
+                'tanggal' => $faker->dateTimeBetween('-1 months', 'now')->format('Y-m-d'),
+                'keterangan' => 'Resep dokter no. ' . $faker->numerify('RSP-####')
+            ]);
+        }
+
+        // Transaksi Retur (5)
+        for ($i = 0; $i < 5; $i++) {
+            $o = $faker->randomElement($obatList);
+            $qty = $faker->numberBetween(1, 5);
+            Transaksi::create([
+                'obat_id' => $o->id,
+                'jenis' => 'retur',
+                'jumlah' => $qty,
+                'tanggal' => $faker->dateTimeBetween('-1 months', 'now')->format('Y-m-d'),
+                'keterangan' => 'Retur barang rusak ke supplier'
+            ]);
+        }
+
+        // Transaksi Kadaluarsa (5)
+        for ($i = 0; $i < 5; $i++) {
+            $o = $faker->randomElement($obatList);
+            $qty = $faker->numberBetween(1, 20);
+            Transaksi::create([
+                'obat_id' => $o->id,
+                'jenis' => 'kadaluarsa',
+                'jumlah' => $qty,
+                'tanggal' => $faker->dateTimeBetween('-1 months', 'now')->format('Y-m-d'),
+                'keterangan' => 'Pemusnahan barang expired'
+            ]);
+        }
     }
 }

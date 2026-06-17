@@ -11,8 +11,8 @@ class KategoriController extends Controller
     public function index(Request $request)
     {
         $query = Kategori::query();
-        if ($request->filled('nama')) {
-            $query->where('nama', 'like', '%' . $request->nama . '%');
+        if ($request->filled('search')) {
+            $query->where('nama', 'like', '%' . $request->search . '%');
         }
         $kategori = $query->paginate(10);
         return view('obat.kategori', compact('kategori'));

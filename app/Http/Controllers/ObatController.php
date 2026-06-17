@@ -11,13 +11,18 @@ class ObatController extends Controller
     {
         $query = Obat::with('transaksi');
 
-        if ($request->filled('kategori')) {
-            $query->whereHas('kategori', function($q) use ($request) {
-                $q->where('nama', 'like', '%' . $request->kategori . '%');
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('nama', 'like', '%' . $search . '%')
+                  ->orWhere('kode', 'like', '%' . $search . '%')
+                  ->orWhereHas('kategori', function($q2) use ($search) {
+                      $q2->where('nama', 'like', '%' . $search . '%');
+                  });
             });
         }
 
-        $obat = $query->with('transaksi')->paginate(10);
+        $obat = $query->with('transaksi')->orderBy('id', 'desc')->paginate(10);
         
         $kategoriList = \App\Models\Kategori::all();
         $jenisList = \App\Models\Jenis::all();

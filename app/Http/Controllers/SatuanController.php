@@ -11,8 +11,8 @@ class SatuanController extends Controller
     public function index(Request $request)
     {
         $query = Satuan::query();
-        if ($request->filled('nama')) {
-            $query->where('nama', 'like', '%' . $request->nama . '%');
+        if ($request->filled('search')) {
+            $query->where('nama', 'like', '%' . $request->search . '%');
         }
         $satuan = $query->paginate(10);
         return view('obat.satuan', compact('satuan'));

@@ -17,11 +17,27 @@ class AuthController extends Controller
 
     public function loginProses(Request $request)
     {
-        if (Auth::attempt($request->only('username', 'password'))) {
-            return redirect('/');
+        $loginField = filter_var($request->username, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+
+        $credentials = [
+            $loginField => $request->username,
+            'password' => $request->password
+        ];
+
+        $remember = $request->has('remember');
+
+        if (Auth::attempt($credentials, $remember)) {
+            $request->session()->regenerate();
+            $roleLabel = auth()->user()->role === 'admin' ? 'Administrator' : 'Manajer';
+            $msg = 'Selamat datang, ' . auth()->user()->name . '! (' . $roleLabel . ')';
+
+            if (auth()->user()->role === 'admin') {
+                return redirect('/admin/dashboard')->with('success', $msg);
+            }
+            return redirect('/manajer/dashboard')->with('success', $msg);
         }
 
-        return back()->with('error', 'Login gagal');
+        return back()->with('error', 'Email/Username atau Password salah.');
     }
 
     public function registerProses(Request $request)
@@ -30,7 +46,8 @@ class AuthController extends Controller
             'name' => 'required',
             'username' => 'required|unique:users',
             'email' => 'required|email',
-            'password' => 'required|confirmed|min:5'
+            'password' => 'required|confirmed|min:5',
+            'role' => 'required|in:admin,manajer'
         ]);
 
         User::create([
@@ -38,7 +55,7 @@ class AuthController extends Controller
             'username' => $request->username,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role' => 'user' // default
+            'role' => $request->role
         ]);
 
         Auth::attempt([

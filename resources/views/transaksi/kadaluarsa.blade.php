@@ -15,9 +15,10 @@
     $nearExpiredCount = 0;
     $now = \Carbon\Carbon::now();
     
-    // Kelompokkan obat untuk monitoring (hanya yang memiliki tgl_kadaluarsa dan stok > 0)
-    $monitoredObat = $obat->filter(function($o) {
-        return !is_null($o->tgl_kadaluarsa) && $o->stok > 0;
+    // Kelompokkan obat untuk monitoring (hanya yang memiliki tgl_kadaluarsa, stok > 0, dan sisa waktu <= 90 hari)
+    $monitoredObat = $obat->filter(function($o) use ($now) {
+        if (is_null($o->tgl_kadaluarsa) || $o->stok <= 0) return false;
+        return $now->startOfDay()->diffInDays(\Carbon\Carbon::parse($o->tgl_kadaluarsa)->startOfDay(), false) <= 90;
     })->sortBy(function($o) {
         return $o->tgl_kadaluarsa;
     });
@@ -46,7 +47,11 @@
 <!-- HEADER -->
 <div class="header-blue">
     <h4 class="mb-1">BARANG KADALUARSA</h4>
-    <small>Transaksi > Barang Kadaluarsa</small>
+    <div class="header-breadcrumb">
+        <i class="bi bi-house-door"></i> Beranda 
+        <i class="bi bi-chevron-right separator"></i> Transaksi 
+        <i class="bi bi-chevron-right separator"></i> <i class="bi bi-calendar-x me-1"></i> Barang Kadaluarsa
+    </div>
 </div>
 
 <!-- TABS NAVIGATION -->
@@ -94,17 +99,20 @@
                     <tbody>
                         @forelse($monitoredObat as $index => $item)
                             @php
-                                $kdDate = \Carbon\Carbon::parse($item->tgl_kadaluarsa);
-                                $daysRemaining = $now->diffInDays($kdDate, false);
-                                $isExpired = $kdDate->isPast();
-                                $isNear = !$isExpired && $daysRemaining <= 90;
+                                $kdDate = \Carbon\Carbon::parse($item->tgl_kadaluarsa)->startOfDay();
+                                $today = \Carbon\Carbon::now()->startOfDay();
+                                $daysRemaining = intval($today->diffInDays($kdDate, false));
+                                
+                                $isExpired = $daysRemaining < 0;
+                                $isToday = $daysRemaining === 0;
+                                $isNear = !$isExpired && !$isToday && $daysRemaining <= 90;
                                 
                                 // Tentukan warna background kolom
                                 $bgColor = '';
                                 $badgeClass = 'bg-success';
                                 $statusText = 'Aman';
                                 
-                                if ($isExpired) {
+                                if ($isExpired || $isToday) {
                                     $bgColor = 'background-color: #ffe8e8 !important; color: #b91c1c; font-weight: bold;';
                                     $badgeClass = 'bg-danger';
                                     $statusText = 'KADALUARSA';
@@ -115,7 +123,7 @@
                                 }
                             @endphp
                             <tr style="{{ $bgColor }}">
-                                <td>{{ $index + 1 }}</td>
+                                <td>{{ $loop->iteration }}</td>
                                 <td>{{ $item->kode }}</td>
                                 <td>{{ $item->nama }}</td>
                                 <td>{{ $item->obat->kategori->nama ?? '-' }}</td>
@@ -126,7 +134,9 @@
                                 </td>
                                 <td>
                                     @if($isExpired)
-                                        <span class="text-danger">Lewat {{ abs($daysRemaining) }} hari</span>
+                                        <span class="text-danger fw-bold">Lewat {{ abs($daysRemaining) }} hari</span>
+                                    @elseif($isToday)
+                                        <span class="text-danger fw-bold">Hari ini</span>
                                     @else
                                         <span>{{ $daysRemaining }} hari lagi</span>
                                     @endif
@@ -158,7 +168,9 @@
                     <small>Catatan transaksi pengurangan stok akibat barang rusak atau kadaluarsa.</small>
                 </div>
                 <div class="top-action">
+                    @if(auth()->user()->role === 'admin')
                     <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tambahModal">+ TAMBAH DATA</button>
+                    @endif
                 </div>
             </div>
 
@@ -173,7 +185,9 @@
                         <th>Jumlah</th>
                         <th>Satuan</th>
                         <th>Keterangan</th>
+                        @if(auth()->user()->role === 'admin')
                         <th>Aksi</th>
+                        @endif
                     </tr>
                 </thead>
 
@@ -185,18 +199,20 @@
                         <td>{{ $item->obat->nama ?? 'Obat Dihapus' }}</td>
                         <td>{{ $item->tanggal }}</td>
                         <td>{{ $item->jumlah }}</td>
-                        <td>{{ $item->obat->satuan ?? '-' }}</td>
+                        <td>{{ $item->obat->satuan->nama ?? '-' }}</td>
                         <td>{{ $item->keterangan }}</td>
+                        @if(auth()->user()->role === 'admin')
                         <td>
                             <div class="aksi d-flex gap-1">
                                 <button class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#editModal{{ $item->id }}">✏ Edit</button>
-                                <form action="/transaksi/{{ $item->id }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus data ini? Stok akan dikembalikan.');" style="margin:0;">
+                                <form action="/transaksi/{{ $item->id }}" method="POST" onsubmit="confirmDelete(event, 'Yakin ingin menghapus data ini? Stok akan dikembalikan.');" style="margin:0;">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-danger btn-sm">🗑 Hapus</button>
                                 </form>
                             </div>
                         </td>
+                        @endif
                     </tr>
                     @empty
                     <tr>

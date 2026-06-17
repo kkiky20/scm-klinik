@@ -11,8 +11,8 @@ class JenisController extends Controller
     public function index(Request $request)
     {
         $query = Jenis::query();
-        if ($request->filled('nama')) {
-            $query->where('nama', 'like', '%' . $request->nama . '%');
+        if ($request->filled('search')) {
+            $query->where('nama', 'like', '%' . $request->search . '%');
         }
         $jenis = $query->paginate(10);
         return view('obat.jenis', compact('jenis'));

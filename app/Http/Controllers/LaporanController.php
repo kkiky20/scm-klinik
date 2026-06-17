@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Transaksi;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class LaporanController extends Controller
 {
@@ -15,7 +16,7 @@ class LaporanController extends Controller
             $query->whereBetween('tanggal', [$request->start_date, $request->end_date]);
         }
 
-        $transaksi = $query->latest()->paginate(10)->withQueryString();
+        $transaksi = $query->orderBy('tanggal', 'desc')->orderBy('id', 'desc')->paginate(10)->withQueryString();
         return view('laporan.masuk', compact('transaksi'));
     }
 
@@ -27,7 +28,7 @@ class LaporanController extends Controller
             $query->whereBetween('tanggal', [$request->start_date, $request->end_date]);
         }
 
-        $transaksi = $query->latest()->paginate(10)->withQueryString();
+        $transaksi = $query->orderBy('tanggal', 'desc')->orderBy('id', 'desc')->paginate(10)->withQueryString();
         return view('laporan.keluar', compact('transaksi'));
     }
 
@@ -129,5 +130,33 @@ class LaporanController extends Controller
         };
 
         return response()->stream($callback, 200, $headers);
+    }
+
+    public function exportPdfMasuk(Request $request)
+    {
+        $query = Transaksi::with('obat')->whereHas('obat')->where('jenis', 'masuk');
+
+        if ($request->filled('start_date') && $request->filled('end_date')) {
+            $query->whereBetween('tanggal', [$request->start_date, $request->end_date]);
+        }
+
+        $transaksi = $query->orderBy('tanggal', 'desc')->orderBy('id', 'desc')->get();
+        
+        $pdf = Pdf::loadView('laporan.pdf_masuk', compact('transaksi'));
+        return $pdf->download('laporan_barang_masuk_' . date('Ymd_His') . '.pdf');
+    }
+
+    public function exportPdfKeluar(Request $request)
+    {
+        $query = Transaksi::with('obat')->whereHas('obat')->whereIn('jenis', ['keluar', 'kadaluarsa']);
+
+        if ($request->filled('start_date') && $request->filled('end_date')) {
+            $query->whereBetween('tanggal', [$request->start_date, $request->end_date]);
+        }
+
+        $transaksi = $query->orderBy('tanggal', 'desc')->orderBy('id', 'desc')->get();
+        
+        $pdf = Pdf::loadView('laporan.pdf_keluar', compact('transaksi'));
+        return $pdf->download('laporan_barang_keluar_' . date('Ymd_His') . '.pdf');
     }
 }

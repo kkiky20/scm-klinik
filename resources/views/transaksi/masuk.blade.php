@@ -12,7 +12,11 @@
 <!-- HEADER -->
 <div class="header-blue">
     <h4 class="mb-1">BARANG MASUK</h4>
-    <small>Transaksi > Barang Masuk</small>
+    <div class="header-breadcrumb">
+        <i class="bi bi-house-door"></i> Beranda 
+        <i class="bi bi-chevron-right separator"></i> Transaksi 
+        <i class="bi bi-chevron-right separator"></i> <i class="bi bi-box-arrow-in-down me-1"></i> Barang Masuk
+    </div>
 </div>
 
 <!-- CARD -->
@@ -33,7 +37,9 @@
         </div>
 
         <div class="top-action">
+            @if(auth()->user()->role === 'admin')
             <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tambahModal">+ TAMBAH DATA</button>
+            @endif
         </div>
     </div>
 
@@ -48,7 +54,9 @@
                 <th>Jmlh Masuk</th>
                 <th>Total Stok (Saat Ini)</th>
                 <th>Keterangan</th>
+                @if(auth()->user()->role === 'admin')
                 <th>Aksi</th>
+                @endif
             </tr>
         </thead>
 
@@ -63,16 +71,18 @@
                 <td>{{ $item->obat->stok }}</td>
                 <td>{{ $item->keterangan }}</td>
 
+                @if(auth()->user()->role === 'admin')
                 <td class="aksi">
                     <div style="display:flex; gap:6px;">
                         <button class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#editModal{{ $item->id }}">✏ Edit</button>
-                        <form action="/transaksi/{{ $item->id }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus data ini? Stok akan dikembalikan.');" style="margin:0;">
+                        <form action="/transaksi/{{ $item->id }}" method="POST" onsubmit="confirmDelete(event, 'Yakin ingin menghapus data ini? Stok akan dikembalikan.');" style="margin:0;">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-danger btn-sm">🗑 Hapus</button>
                         </form>
                     </div>
                 </td>
+                @endif
             </tr>
             @empty
             <tr>

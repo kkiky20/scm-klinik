@@ -22,3 +22,30 @@ $(document).ready(function() {
         $(this).find('.bi-chevron-down').toggleClass('rotate-180');
     });
 });
+
+// SweetAlert2 Delete Confirmation
+function confirmDelete(event, message = 'Yakin ingin menghapus data ini?') {
+    event.preventDefault();
+    const form = event.target;
+    
+    Swal.fire({
+        title: 'Konfirmasi Hapus',
+        text: message,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Hapus',
+        cancelButtonText: 'Batal',
+        customClass: {
+            popup: 'swal2-custom-popup',
+            title: 'swal2-custom-title',
+            htmlContainer: 'swal2-custom-text',
+            confirmButton: 'btn btn-danger px-4 py-2 mx-1 rounded-3',
+            cancelButton: 'btn btn-light px-4 py-2 mx-1 rounded-3 border'
+        },
+        buttonsStyling: false
+    }).then((result) => {
+        if (result.isConfirmed) {
+            form.submit();
+        }
+    });
+}

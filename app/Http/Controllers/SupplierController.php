@@ -11,8 +11,13 @@ class SupplierController extends Controller
     public function index(Request $request)
     {
         $query = Supplier::query();
-        if ($request->filled('nama')) {
-            $query->where('nama', 'like', '%' . $request->nama . '%');
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('nama', 'like', '%' . $search . '%')
+                  ->orWhere('telepon', 'like', '%' . $search . '%')
+                  ->orWhere('alamat', 'like', '%' . $search . '%');
+            });
         }
         $supplier = $query->paginate(10);
         return view('supplier.index', compact('supplier'));

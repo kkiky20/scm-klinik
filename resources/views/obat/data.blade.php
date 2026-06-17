@@ -14,7 +14,11 @@
     <!-- HEADER -->
     <div class="header-blue">
         <h4>DATA BARANG</h4>
-        <small>Beranda > Master > Data Barang</small>
+        <div class="header-breadcrumb">
+            <i class="bi bi-house-door"></i> Beranda 
+            <i class="bi bi-chevron-right separator"></i> Master 
+            <i class="bi bi-chevron-right separator"></i> <i class="bi bi-box me-1"></i> Data Barang
+        </div>
     </div>
 
     <!-- CARD -->
@@ -34,10 +38,14 @@
             </div>
 
             <div class="top-action d-flex gap-2">
+                @if(auth()->user()->role === 'admin')
                 <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tambahModal">+ TAMBAH DATA</button>
-                <form action="/obat" method="GET" class="d-flex">
-                    <input type="text" name="kategori" class="form-control" placeholder="Filter by Kategori" value="{{ request('kategori') }}">
-                    <button type="submit" class="btn btn-secondary ms-1">Cari</button>
+                @endif
+                <form action="/obat" method="GET" class="d-flex" style="width: 250px;">
+                    <div class="input-group">
+                        <input type="text" name="search" class="form-control" placeholder="Cari data..." value="{{ request('search') }}">
+                        <button type="submit" class="btn btn-secondary"><i class="bi bi-search"></i></button>
+                    </div>
                 </form>
             </div>
         </div>
@@ -55,7 +63,9 @@
                     <th>Barang Keluar</th>
                     <th>Stok Sisa</th>
                     <th>Satuan</th>
+                    @if(auth()->user()->role === 'admin')
                     <th>Aksi</th>
+                    @endif
                 </tr>
             </thead>
 
@@ -75,14 +85,16 @@
                         </span>
                     </td>
                     <td>{{ $item->satuan->nama ?? '-' }}</td>
+                    @if(auth()->user()->role === 'admin')
                     <td class="aksi d-flex gap-1">
                         <button class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#editModal{{ $item->id }}">✏ Edit</button>
-                        <form action="/obat/{{ $item->id }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus data ini?');" style="margin:0;">
+                        <form action="/obat/{{ $item->id }}" method="POST" onsubmit="confirmDelete(event, 'Yakin ingin menghapus data ini?');" style="margin:0;">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-danger btn-sm">🗑 Hapus</button>
                         </form>
                     </td>
+                    @endif
                 </tr>
                 @empty
                 <tr>

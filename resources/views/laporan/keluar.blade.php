@@ -7,7 +7,11 @@
     <!-- HEADER -->
     <div class="header-blue">
         <h4>LAPORAN BARANG KELUAR</h4>
-        <small>Master > Laporan Barang > Laporan Barang Keluar</small>
+    <div class="header-breadcrumb">
+        <i class="bi bi-house-door"></i> Beranda 
+        <i class="bi bi-chevron-right separator"></i> Laporan 
+        <i class="bi bi-chevron-right separator"></i> <i class="bi bi-file-earmark-arrow-up me-1"></i> Laporan Barang Keluar
+    </div>
     </div>
 
     <!-- FILTER -->
@@ -29,6 +33,7 @@
                 <div class="filter-action d-flex gap-2">
                     <button type="submit" class="btn btn-primary">👁 TAMPILKAN</button>
                     <a href="{{ url('/laporan/keluar/export') }}?{{ http_build_query(request()->all()) }}" class="btn btn-success">📊 EXPORT EXCEL</a>
+                    <a href="{{ url('/laporan/keluar/pdf') }}?{{ http_build_query(request()->all()) }}" class="btn btn-danger" style="background-color: #e74c3c; border:none;">📄 EXPORT PDF</a>
                 </div>
             </div>
         </form>
@@ -71,7 +76,7 @@
                     <td>{{ $item->obat->kode ?? '-' }}</td>
                     <td>{{ $item->obat->nama ?? 'Obat Dihapus' }}</td>
                     <td>{{ $item->tanggal }}</td>
-                    <td>{{ $item->obat->satuan ?? '-' }}</td>
+                    <td>{{ $item->obat->satuan->nama ?? '-' }}</td>
                     <td>{{ $item->jumlah }}</td>
                     <td>{{ $item->keterangan }}</td>
                 </tr>
